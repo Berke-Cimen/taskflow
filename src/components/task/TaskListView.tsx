@@ -17,7 +17,16 @@ import { useTaskContext } from '../../context/TaskContext';
 import { createTask } from '../../utils/taskUtils';
 import TaskItem from './TaskItem';
 import TaskEditor from './TaskEditor';
-import { Plus, CheckCircle2, ListTodo, Filter } from 'lucide-react';
+import {
+  Plus,
+  CheckCircle2,
+  ListTodo,
+  Filter,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Inbox,
+} from 'lucide-react';
 
 type FilterType = 'all' | 'active' | 'completed';
 
@@ -56,6 +65,10 @@ export default function TaskListView() {
     };
   }, [state.tasks, state.activeListId]);
 
+  const completionRate = taskStats.total > 0
+    ? Math.round((taskStats.completed / taskStats.total) * 100)
+    : 0;
+
   const handleAddTask = () => {
     if (newTaskTitle.trim() && state.activeListId) {
       const task = createTask(newTaskTitle.trim(), state.activeListId, filteredTasks.length);
@@ -87,14 +100,16 @@ export default function TaskListView() {
 
   if (!activeList) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-notion-bg dark:bg-notion-bg-dark">
-        <div className="text-center">
-          <ListTodo size={48} className="mx-auto text-notion-text-secondary mb-4" />
-          <h2 className="text-lg font-medium text-notion-text dark:text-notion-text-dark mb-2">
+      <div className="flex-1 flex items-center justify-center">
+        <div className="text-center animate-fade-in">
+          <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-brand-500/20 to-accent-purple/20 flex items-center justify-center">
+            <Inbox size={36} className="text-brand-500 animate-float" />
+          </div>
+          <h2 className="text-xl font-bold text-txt-primary dark:text-txt-dark mb-2">
             No list selected
           </h2>
-          <p className="text-sm text-notion-text-secondary">
-            Create a new list from the sidebar to get started.
+          <p className="text-sm text-txt-secondary dark:text-txt-dark-secondary max-w-[250px]">
+            Create a new list from the sidebar to start organizing your tasks.
           </p>
         </div>
       </div>
@@ -104,85 +119,115 @@ export default function TaskListView() {
   return (
     <div className="flex flex-1 h-full overflow-hidden">
       {/* Main task list */}
-      <div className="flex-1 flex flex-col h-full bg-notion-bg dark:bg-notion-bg-dark overflow-hidden">
-        {/* List Header */}
-        <div className="px-6 pt-6 pb-4">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-2xl">{activeList.icon}</span>
-            <h1 className="text-2xl font-bold text-notion-text dark:text-notion-text-dark">
-              {activeList.name}
-            </h1>
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        {/* List Header with gradient banner */}
+        <div className="px-8 pt-8 pb-4">
+          {/* Title area */}
+          <div className="flex items-center gap-4 mb-5 animate-slide-down">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-lg transition-all duration-300 hover:scale-110 hover:rotate-6"
+              style={{
+                background: `linear-gradient(135deg, ${activeList.color}30, ${activeList.color}10)`,
+                border: `2px solid ${activeList.color}40`,
+              }}
+            >
+              {activeList.icon}
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-txt-primary dark:text-txt-dark">
+                {activeList.name}
+              </h1>
+              <p className="text-xs text-txt-secondary dark:text-txt-dark-secondary mt-0.5">
+                {taskStats.total === 0
+                  ? 'No tasks yet — create your first one!'
+                  : `${taskStats.active} active · ${taskStats.completed} completed`}
+              </p>
+            </div>
           </div>
 
-          {/* Stats & Filter */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 text-sm text-notion-text-secondary">
-              <span className="flex items-center gap-1">
-                <ListTodo size={14} />
-                {taskStats.total} tasks
-              </span>
-              <span className="flex items-center gap-1">
-                <CheckCircle2 size={14} />
-                {taskStats.completed} done
-              </span>
-              {taskStats.total > 0 && (
-                <span className="text-notion-accent font-medium">
-                  {Math.round((taskStats.completed / taskStats.total) * 100)}%
-                </span>
-              )}
+          {/* Stats cards */}
+          {taskStats.total > 0 && (
+            <div className="grid grid-cols-3 gap-3 mb-5 animate-slide-up">
+              <div className="glass-card rounded-xl px-4 py-3 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-brand-100 dark:bg-brand-900/30 flex items-center justify-center">
+                  <ListTodo size={16} className="text-brand-600 dark:text-brand-400" />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-txt-primary dark:text-txt-dark">{taskStats.total}</p>
+                  <p className="text-[10px] text-txt-secondary dark:text-txt-dark-secondary font-medium uppercase tracking-wider">Total</p>
+                </div>
+              </div>
+              <div className="glass-card rounded-xl px-4 py-3 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                  <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-txt-primary dark:text-txt-dark">{taskStats.completed}</p>
+                  <p className="text-[10px] text-txt-secondary dark:text-txt-dark-secondary font-medium uppercase tracking-wider">Done</p>
+                </div>
+              </div>
+              <div className="glass-card rounded-xl px-4 py-3 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                  <TrendingUp size={16} className="text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-txt-primary dark:text-txt-dark">{completionRate}%</p>
+                  <p className="text-[10px] text-txt-secondary dark:text-txt-dark-secondary font-medium uppercase tracking-wider">Progress</p>
+                </div>
+              </div>
             </div>
+          )}
 
-            <div className="flex items-center gap-1">
-              <Filter size={14} className="text-notion-text-secondary mr-1" />
+          {/* Filter pills */}
+          <div className="flex items-center justify-between animate-fade-in">
+            <div className="flex items-center gap-1.5 bg-white/50 dark:bg-white/5 rounded-xl p-1">
               {(['all', 'active', 'completed'] as FilterType[]).map((f) => (
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors capitalize ${
+                  className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all duration-300 capitalize ${
                     filter === f
-                      ? 'bg-notion-accent text-white'
-                      : 'text-notion-text-secondary hover:bg-notion-hover dark:hover:bg-notion-hover-dark'
+                      ? 'bg-gradient-to-r from-brand-500 to-accent-purple text-white shadow-sm'
+                      : 'text-txt-secondary dark:text-txt-dark-secondary hover:text-txt-primary dark:hover:text-txt-dark hover:bg-white/50 dark:hover:bg-white/5'
                   }`}
                 >
-                  {f}
+                  {f === 'all' ? `All (${taskStats.total})` : f === 'active' ? `Active (${taskStats.active})` : `Done (${taskStats.completed})`}
                 </button>
               ))}
+            </div>
+            <div className="flex items-center gap-1.5 text-txt-secondary dark:text-txt-dark-secondary">
+              <Filter size={12} />
+              <span className="text-[10px] font-medium uppercase tracking-wider">Filter</span>
             </div>
           </div>
         </div>
 
         {/* Add task input */}
-        <div className="px-6 pb-3">
+        <div className="px-8 pb-3">
           {isAddingTask ? (
-            <div className="flex items-center gap-2 p-3 bg-notion-sidebar dark:bg-notion-sidebar-dark rounded-lg border border-notion-border dark:border-notion-border-dark animate-slide-up">
-              <div className="w-[18px] h-[18px] rounded border-2 border-gray-300 dark:border-gray-600 flex-shrink-0" />
+            <div className="flex items-center gap-3 p-4 glass-card rounded-xl animate-scale-in">
+              <div className="w-5 h-5 rounded-md border-2 border-brand-300 dark:border-brand-600 flex-shrink-0 animate-pulse-soft" />
               <input
                 type="text"
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleAddTask();
-                  if (e.key === 'Escape') {
-                    setIsAddingTask(false);
-                    setNewTaskTitle('');
-                  }
+                  if (e.key === 'Escape') { setIsAddingTask(false); setNewTaskTitle(''); }
                 }}
                 placeholder="What needs to be done?"
-                className="flex-1 text-sm bg-transparent outline-none text-notion-text dark:text-notion-text-dark placeholder-notion-text-secondary"
+                className="flex-1 text-sm bg-transparent outline-none text-txt-primary dark:text-txt-dark placeholder-txt-secondary/60 font-medium"
                 autoFocus
               />
               <button
                 onClick={handleAddTask}
-                className="px-3 py-1 text-xs bg-notion-accent text-white rounded hover:bg-notion-accent-hover transition-colors"
+                className="px-4 py-1.5 text-xs font-medium btn-gradient text-white rounded-lg"
               >
-                Add
+                Add Task
               </button>
               <button
-                onClick={() => {
-                  setIsAddingTask(false);
-                  setNewTaskTitle('');
-                }}
-                className="px-3 py-1 text-xs text-notion-text-secondary hover:bg-notion-hover dark:hover:bg-notion-hover-dark rounded transition-colors"
+                onClick={() => { setIsAddingTask(false); setNewTaskTitle(''); }}
+                className="px-4 py-1.5 text-xs font-medium text-txt-secondary hover:text-txt-primary dark:hover:text-txt-dark bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-all"
               >
                 Cancel
               </button>
@@ -190,32 +235,50 @@ export default function TaskListView() {
           ) : (
             <button
               onClick={() => setIsAddingTask(true)}
-              className="flex items-center gap-2 w-full p-3 text-sm text-notion-text-secondary hover:bg-notion-sidebar dark:hover:bg-notion-sidebar-dark rounded-lg border border-dashed border-notion-border dark:border-notion-border-dark transition-colors"
+              className="flex items-center gap-3 w-full p-4 text-sm text-txt-secondary hover:text-brand-500 glass-card rounded-xl border-2 border-dashed border-gray-200/80 dark:border-gray-700/50 hover:border-brand-300/50 dark:hover:border-brand-600/30 transition-all duration-300 group"
             >
-              <Plus size={18} />
-              <span>New task</span>
+              <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-900/20 flex items-center justify-center group-hover:bg-brand-100 dark:group-hover:bg-brand-900/30 transition-all group-hover:scale-110 group-hover:rotate-90 duration-300">
+                <Plus size={16} className="text-brand-500" />
+              </div>
+              <span className="font-medium">New task</span>
+              <span className="text-xs text-txt-secondary/50 dark:text-txt-dark-secondary/50 ml-auto">Press to add</span>
             </button>
           )}
         </div>
 
         {/* Task list */}
-        <div className="flex-1 overflow-y-auto scrollbar-thin px-6 pb-6">
+        <div className="flex-1 overflow-y-auto scrollbar-thin px-8 pb-8">
           {filteredTasks.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="w-16 h-16 bg-notion-sidebar dark:bg-notion-sidebar-dark rounded-full flex items-center justify-center mb-4">
-                <CheckCircle2 size={32} className="text-notion-text-secondary" />
+            <div className="flex flex-col items-center justify-center py-16 text-center animate-fade-in">
+              <div className="relative mb-6">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-100 to-purple-100 dark:from-brand-900/30 dark:to-purple-900/30 flex items-center justify-center">
+                  {filter === 'completed' ? (
+                    <CheckCircle2 size={36} className="text-brand-400" />
+                  ) : filter === 'active' ? (
+                    <Sparkles size={36} className="text-brand-400 animate-float" />
+                  ) : (
+                    <Target size={36} className="text-brand-400 animate-float" />
+                  )}
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-r from-brand-500 to-accent-purple flex items-center justify-center animate-bounce-in">
+                  {filter === 'active' ? (
+                    <span className="text-white text-xs">🎉</span>
+                  ) : (
+                    <Plus size={12} className="text-white" />
+                  )}
+                </div>
               </div>
-              <h3 className="text-base font-medium text-notion-text dark:text-notion-text-dark mb-1">
+              <h3 className="text-base font-bold text-txt-primary dark:text-txt-dark mb-1.5">
                 {filter === 'completed'
-                  ? 'No completed tasks'
+                  ? 'No completed tasks yet'
                   : filter === 'active'
                   ? 'All tasks completed! 🎉'
-                  : 'No tasks yet'}
+                  : 'Start your journey'}
               </h3>
-              <p className="text-sm text-notion-text-secondary">
+              <p className="text-sm text-txt-secondary dark:text-txt-dark-secondary max-w-[280px]">
                 {filter === 'all'
-                  ? 'Click "New task" to add your first task.'
-                  : 'Try changing the filter.'}
+                  ? 'Click "New task" above to add your first task and start being productive.'
+                  : 'Try switching to a different filter to see your tasks.'}
               </p>
             </div>
           ) : (
@@ -228,9 +291,15 @@ export default function TaskListView() {
                 items={filteredTasks.map((t) => t.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="space-y-1">
-                  {filteredTasks.map((task) => (
-                    <TaskItem key={task.id} task={task} />
+                <div className="space-y-1.5">
+                  {filteredTasks.map((task, index) => (
+                    <div
+                      key={task.id}
+                      className="animate-slide-up"
+                      style={{ animationDelay: `${index * 40}ms` }}
+                    >
+                      <TaskItem task={task} />
+                    </div>
                   ))}
                 </div>
               </SortableContext>
@@ -241,7 +310,7 @@ export default function TaskListView() {
 
       {/* Editor Panel */}
       {activeTask && (
-        <div className="w-[400px] flex-shrink-0 h-full overflow-hidden">
+        <div className="w-[420px] flex-shrink-0 h-full overflow-hidden">
           <TaskEditor key={activeTask.id} task={activeTask} />
         </div>
       )}
