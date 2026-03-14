@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply font-sans text-notion-text bg-notion-bg antialiased;
+  }
+
+  .dark body {
+    @apply text-notion-text-dark bg-notion-bg-dark;
+  }
+}
+
+@layer components {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #d1d1d1 transparent;
+  }
+
+  .dark .scrollbar-thin {
+    scrollbar-color: #444 transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #d1d1d1;
+    border-radius: 3px;
+  }
+
+  .dark .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #444;
+  }
+
+  /* Markdown styles */
+  .markdown-preview h1 {
+    @apply text-2xl font-bold mt-4 mb-2;
+  }
+  .markdown-preview h2 {
+    @apply text-xl font-bold mt-3 mb-2;
+  }
+  .markdown-preview h3 {
+    @apply text-lg font-semibold mt-3 mb-1;
+  }
+  .markdown-preview p {
+    @apply mb-2 leading-relaxed;
+  }
+  .markdown-preview ul {
+    @apply list-disc pl-6 mb-2;
+  }
+  .markdown-preview ol {
+    @apply list-decimal pl-6 mb-2;
+  }
+  .markdown-preview li {
+    @apply mb-1;
+  }
+  .markdown-preview code {
+    @apply bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+  .markdown-preview pre {
+    @apply bg-gray-100 dark:bg-gray-800 p-3 rounded-lg mb-3 overflow-x-auto;
+  }
+  .markdown-preview pre code {
+    @apply bg-transparent p-0;
+  }
+  .markdown-preview blockquote {
+    @apply border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic text-gray-600 dark:text-gray-400 mb-2;
+  }
+  .markdown-preview a {
+    @apply text-notion-accent underline hover:text-notion-accent-hover;
+  }
+  .markdown-preview hr {
+    @apply border-gray-200 dark:border-gray-700 my-4;
+  }
+  .markdown-preview table {
+    @apply w-full border-collapse mb-3;
+  }
+  .markdown-preview th,
+  .markdown-preview td {
+    @apply border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-left;
+  }
+  .markdown-preview th {
+    @apply bg-gray-50 dark:bg-gray-800 font-semibold;
+  }
+  .markdown-preview input[type="checkbox"] {
+    @apply mr-2;
+  }
+}
